@@ -218,6 +218,8 @@ abstract class AbstractSeatPlugin extends ServiceProvider
      * Register extra tables to downloaded SDE.
      *
      * @param  string|string[]  $tables
+     *
+     * @deprecated ignored since eveapi 5.0.40, which imports every table
      */
     final public function registerSdeTables($tables)
     {
