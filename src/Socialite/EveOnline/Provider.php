@@ -23,6 +23,8 @@
 namespace Seat\Services\Socialite\EveOnline;
 
 use GuzzleHttp\Client;
+use GuzzleHttp\Psr7\Uri;
+use Illuminate\Support\Facades\Cache;
 use Seat\Eseye\Checker\EsiTokenValidator;
 use Seat\Eseye\Configuration;
 use Seat\Services\Exceptions\EveImageException;
@@ -52,7 +54,7 @@ class Provider extends AbstractProvider
      */
     protected function getAuthUrl($state)
     {
-        return $this->buildAuthUrlFromBase('https://login.eveonline.com/v2/oauth/authorize', $state);
+        return $this->buildAuthUrlFromBase($this->getSsoBaseUri() . '/v2/oauth/authorize', $state);
     }
 
     /**
@@ -62,7 +64,7 @@ class Provider extends AbstractProvider
      */
     protected function getTokenUrl()
     {
-        return 'https://login.eveonline.com/v2/oauth/token';
+        return $this->getSsoBaseUri() . '/v2/oauth/token';
     }
 
     /**
@@ -126,6 +128,19 @@ class Provider extends AbstractProvider
     }
 
     /**
+     * Get the base URI of the configured SSO server.
+     *
+     * @return string
+     */
+    private function getSsoBaseUri(): string
+    {
+        return (string) new Uri(sprintf('%s://%s:%d',
+            config('eseye.sso.service.scheme'),
+            config('eseye.sso.service.host'),
+            config('eseye.sso.service.port')));
+    }
+
+    /**
      * @param  string  $access_token
      * @return array
      *
@@ -133,8 +148,13 @@ class Provider extends AbstractProvider
      */
     private function validateJwtToken(string $access_token): array
     {
+        // eseye can't read Laravel's config, so pass it the cache and SSO server
         $config = Configuration::getInstance();
         $config->http_client = Client::class;
+        $config->cache = Cache::store('eseye');
+        $config->sso_scheme = config('eseye.sso.service.scheme');
+        $config->sso_host = config('eseye.sso.service.host');
+        $config->sso_port = config('eseye.sso.service.port');
 
         $validator = new EsiTokenValidator();
 
