@@ -23,6 +23,7 @@
 namespace Seat\Services\Socialite\EveOnline;
 
 use GuzzleHttp\Client;
+use GuzzleHttp\Psr7\Uri;
 use Illuminate\Support\Facades\Cache;
 use Seat\Eseye\Checker\EsiTokenValidator;
 use Seat\Eseye\Configuration;
@@ -133,10 +134,10 @@ class Provider extends AbstractProvider
      */
     private function getSsoBaseUri(): string
     {
-        return sprintf('%s://%s:%d',
+        return (string) new Uri(sprintf('%s://%s:%d',
             config('eseye.sso.service.scheme'),
             config('eseye.sso.service.host'),
-            config('eseye.sso.service.port'));
+            config('eseye.sso.service.port')));
     }
 
     /**
